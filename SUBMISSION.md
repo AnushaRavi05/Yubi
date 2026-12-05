@@ -129,5 +129,5 @@ The paper controller uses public market data and virtual fills only. It does not
 ## 8. AI Assistance Audit Log
 
 ChatGPT (GPT-6) and Claude (Anthropic) assisted with technical discussion, code review, debugging, test planning, and documentation.
-
 AI-assisted review helped identify the stale fair-value issue: an outdated estimate could cause market-relative quotes to fail risk validation. This limitation and the provisional lot conversion are documented rather than presented as resolved features. Implementation decisions were evaluated against repository code and tests.
+

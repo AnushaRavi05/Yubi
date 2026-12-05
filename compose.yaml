@@ -1,0 +1,19 @@
+﻿services:
+  evaluation:
+    build: .
+    image: mm-agent
+    command:
+      - python
+      - -m
+      - mm
+      - --seeds
+      - dev
+      - --scenarios
+      - base
+      - --steps
+      - "300"
+      - --out
+      - /app/results
+    volumes:
+      - ./results:/app/results
+    restart: "no"
