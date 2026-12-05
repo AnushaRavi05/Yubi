@@ -33,8 +33,6 @@ I developed the agent incrementally, testing each strategy against baseline and 
 | 9 | BTCUSDT market-data analysis | Compare simulator assumptions with observed market flow |
 | 10 | Read-only Testnet paper controller | Exercise quote generation using live public market data without submitting orders |
 
-**Final choice:** V5 (`final`) remained the default strategy. Experiments showed that aggressive undercutting could increase execution share while reducing profitability.
-
 The system supports multiple agents, including naive, skew, Kalman, toxicity-aware, adaptive, final, competitive, and calibration strategies.
 
 ## 3. User Interface Design
@@ -57,9 +55,7 @@ The dashboard runs inside Docker and is accessible at:
 
 The paper controller displays market observations, proposed quotes, virtual fills, inventory, fees, and marked PnL. It uses public Binance Spot Testnet market data and does not submit exchange orders.
 
-## 4. System Architecture & Technical Approach
-
-The architecture separates strategy, market simulation, order matching, accounting, risk management, and exchange market-data access.
+## 3. System Architecture & Technical Approach
 
 ### Architectural Execution Flow
 
@@ -129,20 +125,7 @@ The simulator uses integer price ticks and lot quantities. The matching engine u
 
 The paper adapter uses `Decimal` arithmetic and exchange filters for price and quantity validation.
 
-### Docker and Application Architecture
-
-Docker provides a reproducible Python runtime using the project's pinned dependencies.
-
-The same Docker image supports different execution modes by overriding its default command:
-
-- Default command: market-making simulation.
-- Dashboard command: starts the browser-based web server.
-- Paper controller command: starts the read-only paper execution workflow.
-- Test command: executes the automated test suite.
-
-This keeps the application components modular while allowing the evaluator to launch different workflows using the same container image.
-
-## 5. Invariants, Concurrency & Edge Conditions
+## 4. Invariants, Concurrency & Edge Conditions
 
 | Invariant | Enforcement |
 |---|---|
@@ -157,7 +140,7 @@ The system also tests cancellation, partial fills, inventory limits, market cond
 
 The previously executed local test suite passed **777 tests**. This count should be reconfirmed against the final committed version.
 
-## 6. Empirical Benchmarks & Performance Metrics
+## 5. Empirical Benchmarks & Performance Metrics
 
 Held-out competition experiments produced the following results:
 
@@ -181,7 +164,7 @@ Previously recorded validation results included:
 - Testnet preflight checks passed.
 - Order-blocking and risk-gate checks passed.
 
-## 7. Trade-Off Analysis & Scalability Limits
+## 6. Trade-Off Analysis & Scalability Limits
 
 **Adaptive spreads:** Wider quotes reduce adverse-selection exposure but can lose executions to tighter competitors.
 
@@ -201,57 +184,7 @@ The paper execution model uses a provisional conversion of `0.00002 BTC` per sim
 
 At higher throughput, order-book operations, market-data processing, and synchronous logging may become bottlenecks. Future improvements include optimized price-level indexes, asynchronous event processing, and batched logging.
 
-## 8. Docker Execution and Reproducibility
-
-The application can be built and executed directly through Docker without requiring GNU Make.
-
-All commands are run from the repository root.
-
-### Build Docker Image
-
-```powershell
-docker build -t mm-agent .
-```
-
-### Run Market-Making Simulation
-
-```powershell
-docker run --rm mm-agent
-```
-
-This executes the default V5 market-making evaluation using the configured scenarios.
-
-### Launch Live Market Dashboard
-
-```powershell
-docker run --rm -p 127.0.0.1:4173:4173 mm-agent python -m mm.web --host 0.0.0.0
-```
-
-Open the dashboard in a browser:
-
-`http://127.0.0.1:4173`
-
-### Run V5 Paper Trading Controller
-
-```powershell
-docker run --rm mm-agent python -m mm.paper_controller --duration 60 --interval 2
-```
-
-This starts a 60-second paper execution session with a two-second market-data polling interval.
-
-### Run Automated Tests
-
-```powershell
-docker run --rm mm-agent python -m pytest -q
-```
-
-### Stop the Application
-
-Press `Ctrl + C` in the terminal running the Docker container.
-
-The Docker image uses Python 3.13.9 and installs the pinned runtime dependencies from `requirements.txt`.
-
-## 9. Execution Safety and Limitations
+## 7. Execution Safety and Limitations
 
 - The default simulation evaluates strategies using simulated market conditions.
 - The dashboard uses public market-data endpoints.
@@ -262,7 +195,7 @@ The Docker image uses Python 3.13.9 and installs the pinned runtime dependencies
 - The paper fill model does not fully represent real exchange execution conditions.
 - Testnet preflight and order-blocking checks validate safety controls but do not establish live trading readiness.
 
-## 10. AI Assistance Audit Log
+## 8. AI Assistance Audit Log
 
 ChatGPT (GPT-6) and Claude (Anthropic) were used for development assistance, including technical discussion, code review, debugging, test planning, and documentation.
 
