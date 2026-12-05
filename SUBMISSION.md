@@ -6,6 +6,8 @@
 
 **GitHub Repository Link:** https://github.com/AnushaRavi05/Yubi
 
+**Target commit Hash:** 1defbe0d97b8429c94bb44ece261123151ea2214
+
 ## 1. Problem Definition
 
 A market maker continuously places buy (bid) and sell (ask) quotes to capture the spread. However, informed traders may trade only when the quoted price is favorable to them. This creates adverse selection and can turn apparent spread earnings into losses.
