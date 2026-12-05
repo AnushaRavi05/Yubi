@@ -1,20 +1,13 @@
 # Problem 3 – Adversarial Market-Making Agent
 
-**Candidate Name:** Anusha R
-
-**Institution & Roll Identifier:** Madras Institute of Technology, Anna University | 2023503030
-
-**GitHub Repository Link:** https://github.com/AnushaRavi05/Yubi
-
-**Target commit Hash:** 1defbe0d97b8429c94bb44ece261123151ea2214
+**Candidate Name:** Anusha R  
+**Institution & Roll Identifier:** Madras Institute of Technology, Anna University | 2023503030  
+**GitHub Repository Link:** https://github.com/AnushaRavi05/Yubi  
+**Target Commit Hash:** `1defbe0d97b8429c94bb44ece261123151ea2214`
 
 ## 1. Problem Definition
 
-A market maker continuously places buy (bid) and sell (ask) quotes to capture the spread. However, informed traders may trade only when the quoted price is favorable to them. This creates adverse selection and can turn apparent spread earnings into losses.
-
-The challenge is to generate competitive quotes, manage inventory, reduce exposure to toxic order flow, and remain resilient under changing market conditions and competition.
-
-The objective is to develop a market-making agent that balances profitability, execution quality, inventory risk, and robustness across different market scenarios.
+Market makers place buy (bid) and sell (ask) quotes to capture spreads. Informed traders may execute only when prices favor them, creating adverse selection. The objective is to develop an agent that balances profitability, inventory risk, execution quality, and resilience against toxic order flow and competing market makers.
 
 ## 2. Solution Approach with Use Case
 
@@ -33,29 +26,15 @@ I developed the agent incrementally, testing each strategy against baseline and 
 | 9 | BTCUSDT market-data analysis | Compare simulator assumptions with observed market flow |
 | 10 | Read-only Testnet paper controller | Exercise quote generation using live public market data without submitting orders |
 
-The system supports multiple agents, including naive, skew, Kalman, toxicity-aware, adaptive, final, competitive, and calibration strategies.
+V5 (`final`) remains the default strategy. Experiments showed that aggressive undercutting could increase execution share while reducing profitability.
 
 ## 3. User Interface Design
 
-The project provides three interaction interfaces:
+- **CLI:** Supports strategy execution, simulation, configuration, and calibration.
+- **Live Market Dashboard:** Displays simulator information and live BTCUSDT public market data at `http://127.0.0.1:4173`.
+- **Paper Controller:** Displays market observations, proposed quotes, virtual fills, inventory, fees, and PnL without submitting exchange orders.
 
-**Command-line interface**
-
-Supports strategy execution, simulation, configuration, calibration, and experiment workflows.
-
-**Live Market Dashboard**
-
-A browser-based interface served by `src/mm/web.py`, with frontend assets in `web/`. It displays simulator information and live BTCUSDT public market data.
-
-The dashboard runs inside Docker and is accessible at:
-
-`http://127.0.0.1:4173`
-
-**Paper Execution Interface**
-
-The paper controller displays market observations, proposed quotes, virtual fills, inventory, fees, and marked PnL. It uses public Binance Spot Testnet market data and does not submit exchange orders.
-
-## 3. System Architecture & Technical Approach
+## 4. System Architecture & Technical Approach
 
 ### Architectural Execution Flow
 
@@ -108,24 +87,11 @@ The paper controller displays market observations, proposed quotes, virtual fill
           DASHBOARD / REPORTS
 ```
 
-### Main Components
+The Kalman model estimates fair value; inventory skew adjusts quotes to control exposure; adaptive spreads respond to uncertainty and flow intensity. Toxicity and competition logic evaluate adverse selection and quote competitiveness.
 
-| Component | Responsibility |
-|---|---|
-| Kalman fair value | Estimates fair value from market observations |
-| Inventory skew | Adjusts quotes according to current inventory |
-| Adaptive spread | Uses uncertainty and flow intensity to adjust quote distance |
-| Toxicity logic | Investigates adverse selection using fill-based signals |
-| Competition logic | Evaluates quote competitiveness against rival makers |
-| Risk manager | Enforces position, order-size, and exposure limits |
-| Paper controller | Coordinates public market data, virtual quotes, and paper execution |
-| Dashboard server | Serves browser-based market and simulator views |
+The simulator uses integer price ticks, lot quantities, price-time-priority matching, and explicit cash, inventory, fee, and PnL accounting. The paper adapter uses `Decimal` arithmetic and exchange filters for price and quantity validation.
 
-The simulator uses integer price ticks and lot quantities. The matching engine uses price-time priority, while accounting tracks cash, inventory, fees, and PnL.
-
-The paper adapter uses `Decimal` arithmetic and exchange filters for price and quantity validation.
-
-## 4. Invariants, Concurrency & Edge Conditions
+## 5. Invariants, Concurrency & Edge Conditions
 
 | Invariant | Enforcement |
 |---|---|
@@ -136,69 +102,32 @@ The paper adapter uses `Decimal` arithmetic and exchange filters for price and q
 | Trading disabled in paper mode | Configuration and submission-blocking tests |
 | Accurate accounting and matching | Simulator test suite |
 
-The system also tests cancellation, partial fills, inventory limits, market conditions, and risk-gate failures.
+Additional tests cover cancellation, partial fills, inventory limits, and risk-gate failures. A previously recorded local test run passed **777 tests**; this count must be reconfirmed against the submitted commit.
 
-The previously executed local test suite passed **777 tests**. This count should be reconfirmed against the final committed version.
+## 6. Empirical Benchmarks & Performance Metrics
 
-## 5. Empirical Benchmarks & Performance Metrics
-
-Held-out competition experiments produced the following results:
+Held-out competition results:
 
 | Scenario | V5 PnL | Sharpe |
 |---|---:|---:|
-| Against tuned competitor | 4.84 [4.02, 5.67] | 1.85 [1.52, 2.21] |
-| Against V5 competitor | 6.92 [6.03, 7.79] | 2.51 [2.14, 2.88] |
-| Against tight V1 competitor | 0.50 [-0.48, 1.45] | 0.29 [-0.07, 0.67] |
+| Tuned competitor | 4.84 [4.02, 5.67] | 1.85 [1.52, 2.21] |
+| V5 competitor | 6.92 [6.03, 7.79] | 2.51 [2.14, 2.88] |
+| Tight V1 competitor | 0.50 [-0.48, 1.45] | 0.29 [-0.07, 0.67] |
 
-The tight-competitor result does not establish positive performance statistically.
+The tight-competitor result does not establish statistically positive performance. A BTCUSDT realism study processed 1,729,771 aggregate trades. Historical paper calibration showed losses after assumed 0.1% fees per fill; simulation results do not establish live profitability.
 
-The BTCUSDT realism study processed 1,729,771 aggregate trades and compared observed order-flow characteristics with simulator assumptions.
+## 7. Trade-Off Analysis & Scalability Limits
 
-Historical paper calibration showed losses after assumed 0.1% fees per fill. Therefore, simulation performance is not evidence of live profitability.
+Wider spreads reduce adverse-selection exposure but may lose executions. Inventory skew controls directional risk but can reduce spread capture. Simulation enables repeatable testing but cannot fully model queue priority, hidden liquidity, latency, partial fills, or market impact.
 
-Previously recorded validation results included:
+A stale fair-value estimate was identified in the paper controller. Market movements could leave the estimate behind, causing the risk gate to reject quotes. This remains an outstanding limitation unless a correction is implemented and verified.
 
-- 777 tests passed.
-- Repository CI checks passed.
-- Docker image build succeeded.
-- Testnet preflight checks passed.
-- Order-blocking and risk-gate checks passed.
+The provisional conversion is `0.00002 BTC` per simulator lot, with an assumed 0.1% fee. At 10× scale, order-book processing and synchronous logging may become bottlenecks. Proposed improvements include optimized price-level indexes, asynchronous processing, and batched logging.
 
-## 6. Trade-Off Analysis & Scalability Limits
-
-**Adaptive spreads:** Wider quotes reduce adverse-selection exposure but can lose executions to tighter competitors.
-
-**Inventory control:** Skew reduces inventory risk but may reduce spread capture.
-
-**Simulation:** Enables repeatable experiments but cannot fully reproduce real queue priority, latency, hidden liquidity, and market impact.
-
-**Competition:** Undercutting can increase market share while reducing PnL.
-
-**Paper execution:** The fill model is an approximation and does not guarantee actual exchange fills.
-
-One issue identified during review was the use of a stale fair-value estimate in the paper controller. As market prices moved, the estimate could remain behind, causing the risk gate to reject quotes that were too far from the market. This was identified as a correction required before treating the paper controller as a reliable evaluation tool.
-
-A provisional conversion between simulator lots and BTC was also identified as an assumption requiring calibration.
-
-The paper execution model uses a provisional conversion of `0.00002 BTC` per simulation lot and an assumed 0.1% fee. Its fill model assumes a full fill when the top of book trades through a resting quote. It does not model queue priority, hidden liquidity, latency, partial fills, or market impact.
-
-At higher throughput, order-book operations, market-data processing, and synchronous logging may become bottlenecks. Future improvements include optimized price-level indexes, asynchronous event processing, and batched logging.
-
-## 7. Execution Safety and Limitations
-
-- The default simulation evaluates strategies using simulated market conditions.
-- The dashboard uses public market-data endpoints.
-- The paper controller maintains virtual orders and simulated fills only.
-- No real exchange orders are submitted by the paper controller.
-- No API credentials are required for the documented public market-data workflows.
-- Paper execution results are demonstration metrics, not evidence of live profitability.
-- The paper fill model does not fully represent real exchange execution conditions.
-- Testnet preflight and order-blocking checks validate safety controls but do not establish live trading readiness.
+The paper controller uses public market data and virtual fills only. It does not submit real exchange orders. Paper results are not evidence of live trading readiness or profitability.
 
 ## 8. AI Assistance Audit Log
 
-ChatGPT (GPT-6) and Claude (Anthropic) were used for development assistance, including technical discussion, code review, debugging, test planning, and documentation.
+ChatGPT (GPT-6) and Claude (Anthropic) assisted with technical discussion, code review, debugging, test planning, and documentation.
 
-AI assistance was used to explore implementation alternatives, identify potential edge cases, review technical decisions, and improve documentation. Implementation and validation were performed against the repository's code and tests.
-
-The identified stale fair-value issue and provisional simulator-lot conversion are documented as outstanding engineering limitations rather than being presented as resolved features.
+AI-assisted review helped identify the stale fair-value issue: an outdated estimate could cause market-relative quotes to fail risk validation. This limitation and the provisional lot conversion are documented rather than presented as resolved features. Implementation decisions were evaluated against repository code and tests.
