@@ -1,7 +1,10 @@
 IMAGE := mm-agent
 PYTHON ?= python3
 
-.PHONY: build run determinism calibrate sweep v2-experiments sweep-toxicity v3-experiments sweep-adaptive v4-experiments tune v5-experiments sweep-competitive v6-experiments stress-tolerance stress-realistic competition realism-data realism test venv test-local lint typecheck coverage checks verify bench clean
+.PHONY: build run web determinism calibrate sweep v2-experiments sweep-toxicity v3-experiments sweep-adaptive v4-experiments tune v5-experiments sweep-competitive v6-experiments stress-tolerance stress-realistic competition realism-data realism test venv test-local lint typecheck coverage checks verify bench clean
+
+web: build
+	docker run --rm -p 127.0.0.1:4173:4173 $(IMAGE) python -m mm.web --host 0.0.0.0
 
 build:
 	docker build -t $(IMAGE) .
@@ -101,6 +104,10 @@ realism-data:
 # Simulator taker flow vs BTCUSDT trades (not a backtest); writes docs/results/realism/.
 realism:
 	PYTHONPATH=src .venv/bin/python scripts/realism_check.py --data data/binance/BTCUSDT-aggTrades-2026-11-25.zip
+
+# Short, read-only V5 paper session against Binance Spot Testnet public data.
+paper-demo:
+	PYTHONPATH=src .venv/bin/python -m mm.paper_controller --duration 60 --interval 2
 
 test: build
 	docker run --rm $(IMAGE) python -m pytest -q

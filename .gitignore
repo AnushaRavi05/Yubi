@@ -9,3 +9,7 @@ __pycache__/
 .mypy_cache/
 .claude/
 /data/
+# Never commit or bake local credentials into images.
+.env
+.env.*
+!.env.example

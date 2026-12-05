@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090c10">
+  <title>Adversarial Market Making</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Home">
+      <span class="brand-mark"><i></i><i></i></span>
+    </a>
+    <nav aria-label="Primary navigation">
+      <a class="active" href="#overview">Overview</a>
+      <a href="#performance">Performance</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#method">Method</a>
+    </nav>
+    <button class="run-button" id="runSimulation" type="button">
+      <span class="status-dot"></span>
+      Run simulation
+    </button>
+  </header>
+
+  <main id="top">
+    <section class="hero" id="overview">
+      <div class="hero-copy">
+        <h1>Profitably quoted.<br><em>Adversarially tested.</em></h1>
+        <p class="hero-lede">An inventory-aware market-making agent built for toxic flow, unseen regimes and competing makers.</p>
+        <aside class="market-explainer" aria-label="Simulator calculated values">
+          <p class="explainer-kicker">SIMULATOR OUTPUT</p>
+          <p class="explainer-intro" id="simulationStatus" aria-live="polite">Loading a computed episode…</p>
+          <div class="term-grid">
+            <div><span>Bid · agent buys</span><strong id="exampleBid">—</strong></div>
+            <div><span>Ask · agent sells</span><strong id="exampleAsk">—</strong></div>
+            <div><span>Spread · ask − bid</span><strong id="exampleSpread">—</strong></div>
+            <div><span>Inventory · held</span><strong id="exampleInventory">—</strong></div>
+          </div>
+          <p class="explainer-note">Quote and position values come from the selected agent in the local simulator.</p>
+        </aside>
+      </div>
+
+      <div class="hero-terminal" aria-label="Simulator market snapshot">
+        <div class="terminal-head">
+          <div>
+            <span class="asset-dot"></span>
+            <span>SIM / ASSET</span>
+          </div>
+          <span class="live"><i></i> SIMULATED</span>
+        </div>
+        <div class="terminal-price">
+          <div class="fair-value">
+            <small>AGENT FAIR VALUE</small>
+            <span id="midPrice">—</span>
+          </div>
+          <b id="priceDelta">STEP —</b>
+        </div>
+        <div class="book">
+          <div class="book-side asks" id="asks"></div>
+          <div class="spread-row"><span>SPREAD</span><b id="spreadValue">—</b></div>
+          <div class="book-side bids" id="bids"></div>
+        </div>
+        <div class="terminal-foot">
+          <span>STEP <b id="stepValue">—</b></span>
+          <span>POSITION <b id="positionValue">—</b></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="market-math" aria-labelledby="marketMathTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">LIVE EXCHANGE / BINANCE SPOT</p>
+          <h2 id="marketMathTitle">Actual BTCUSDT top of book.</h2>
+        </div>
+        <p class="section-note">Public exchange data · read only</p>
+      </div>
+      <article class="market-math-card" aria-live="polite">
+        <div class="market-data-head">
+          <span><i class="status-light" id="marketStatusLight"></i><b id="marketStatus">Connecting to Binance…</b></span>
+          <span id="marketUpdated">Awaiting first update</span>
+        </div>
+        <div class="market-quotes">
+          <div class="market-quote bid-quote">
+            <span>BEST BID <small>USDT per BTC</small></span>
+            <strong id="liveBidPrice">—</strong>
+            <small id="liveBidSize">— BTC available</small>
+          </div>
+          <div class="market-quote ask-quote">
+            <span>BEST ASK <small>USDT per BTC</small></span>
+            <strong id="liveAskPrice">—</strong>
+            <small id="liveAskSize">— BTC available</small>
+          </div>
+          <div class="market-quote">
+            <span>MID-PRICE <small>USDT per BTC</small></span>
+            <strong id="liveMidPrice">—</strong>
+            <small>Reference only · not a traded price</small>
+          </div>
+        </div>
+        <div class="math-equation">
+          <span class="equation-label">SPREAD = BEST ASK − BEST BID</span>
+          <strong><span id="spreadAskOperand">—</span> − <span id="spreadBidOperand">—</span> = <em id="liveSpread">—</em></strong>
+          <small id="spreadExplanation">Spread calculation will appear when exchange data arrives.</small>
+        </div>
+        <p class="market-data-note">These are Binance’s live market quotes, separate from the simulated agent quotes above. No orders are sent.</p>
+      </article>
+    </section>
+
+    <section class="live-chart-section" aria-labelledby="liveChartTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">LIVE EXCHANGE / BINANCE SPOT</p>
+          <h2 id="liveChartTitle">BTCUSDT price action.</h2>
+        </div>
+        <p class="section-note">Live candles and volume · refreshes every 5 seconds</p>
+      </div>
+      <article class="live-chart-card">
+        <div class="live-chart-toolbar">
+          <div class="live-chart-status">
+            <i class="status-light" id="chartStatusLight"></i>
+            <b id="chartStatus">Loading Binance candles…</b>
+            <span id="chartUpdated">Waiting for market data</span>
+          </div>
+          <label class="chart-interval-control" for="chartInterval">
+            Interval
+            <select id="chartInterval" aria-label="Candlestick interval">
+              <option value="1m">1 minute</option>
+              <option value="5m">5 minutes</option>
+              <option value="15m">15 minutes</option>
+              <option value="1h">1 hour</option>
+              <option value="4h">4 hours</option>
+              <option value="1d">1 day</option>
+            </select>
+          </label>
+        </div>
+        <div class="live-chart-readout" aria-live="polite">
+          <span>O <b id="chartOpen">—</b></span>
+          <span>H <b id="chartHigh">—</b></span>
+          <span>L <b id="chartLow">—</b></span>
+          <span>C <b id="chartClose">—</b></span>
+          <span>VOLUME <b id="chartVolume">—</b></span>
+        </div>
+        <div class="live-chart-legend" aria-label="Moving average legend">
+          <span><i class="chart-ma ma-7"></i>MA 7</span>
+          <span><i class="chart-ma ma-25"></i>MA 25</span>
+          <span><i class="chart-ma ma-99"></i>MA 99</span>
+          <span><i class="chart-volume-key"></i>Volume</span>
+        </div>
+        <svg
+          id="liveCandleChart"
+          class="live-candle-chart"
+          viewBox="0 0 1100 520"
+          role="img"
+          aria-label="Live Binance BTCUSDT candlestick and volume chart">
+          <text class="chart-placeholder" x="550" y="250" text-anchor="middle">
+            Waiting for live Binance candles…
+          </text>
+        </svg>
+      </article>
+    </section>
+
+    <section class="metric-strip" aria-label="Headline metrics">
+      <article>
+        <p>BASE SHARPE</p>
+        <strong>4.61</strong>
+        <span class="positive">+1.38 vs tuned control</span>
+      </article>
+      <article>
+        <p>MAX DRAWDOWN</p>
+        <strong>1.86</strong>
+        <span class="muted">price units</span>
+      </article>
+      <article>
+        <p>FINAL P&amp;L</p>
+        <strong>14.37</strong>
+        <span class="muted">price units / episode</span>
+      </article>
+      <article>
+        <p>LIMIT OCCUPANCY</p>
+        <strong>0.00%</strong>
+        <span class="positive">50-lot limit respected</span>
+      </article>
+    </section>
+
+    <section class="performance" id="performance">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">HELD-OUT / SEEDS 1000–1029</p>
+          <h2>Built to hold under pressure.</h2>
+        </div>
+        <div class="scenario-control">
+          <label for="scenarioSelect">Scenario</label>
+          <select id="scenarioSelect">
+            <option value="base">Base</option>
+            <option value="toxic">Toxic</option>
+            <option value="uniform">Uniform takers</option>
+            <option value="heavy_takers">Heavy-tail takers</option>
+            <option value="bursty">Bursty takers</option>
+            <option value="heavy_sizes">Heavy-tail sizes</option>
+            <option value="fat_tail">Fat-tail value</option>
+            <option value="realistic">Realistic mix</option>
+            <option value="vs_v1">vs V1 maker</option>
+            <option value="vs_tuned">vs tuned maker</option>
+            <option value="vs_final">vs V5 maker</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="panel chart-panel">
+          <div class="panel-head">
+            <div>
+              <p>RISK-ADJUSTED RETURN</p>
+              <h3>Sharpe by agent</h3>
+            </div>
+            <div class="legend">
+              <span><i class="legend-v1"></i>V1</span>
+              <span><i class="legend-v5"></i>V5</span>
+            </div>
+          </div>
+          <div class="bar-chart" id="sharpeChart" aria-label="Sharpe comparison chart"></div>
+        </article>
+
+        <article class="panel stats-panel">
+          <div class="panel-head">
+            <div>
+              <p>SELECTED SCENARIO</p>
+              <h3 id="scenarioTitle">Base</h3>
+            </div>
+            <span class="scenario-badge" id="scenarioBadge">TRAINING</span>
+          </div>
+          <div class="stats-grid">
+            <div><p>Sharpe</p><strong id="statSharpe">4.61</strong></div>
+            <div><p>Final P&amp;L</p><strong id="statPnl">14.37</strong></div>
+            <div><p>Drawdown</p><strong id="statDrawdown">1.86</strong></div>
+            <div><p>Mean |q|</p><strong id="statInventory">4.42</strong></div>
+          </div>
+          <div class="comparison">
+            <div class="comparison-label">
+              <span>V5 vs tuned control</span>
+              <b id="gainValue">+43%</b>
+            </div>
+            <div class="track"><i id="gainTrack"></i></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="method" id="method">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">VERSION EVOLUTION</p>
+          <h2>Simple choices. Measured gains.</h2>
+        </div>
+        <fieldset class="method-picker" aria-label="Preferred method">
+          <legend>Preferred method</legend>
+          <button class="method-option" type="button" data-method="V1" aria-pressed="false">
+            <span>V1</span>
+            <b>Skew</b>
+          </button>
+          <button class="method-option" type="button" data-method="V2" aria-pressed="false">
+            <span>V2</span>
+            <b>Kalman</b>
+          </button>
+          <button class="method-option active" type="button" data-method="V5" aria-pressed="true">
+            <span>V5</span>
+            <b>Final</b>
+          </button>
+        </fieldset>
+      </div>
+      <div class="timeline">
+        <article>
+          <span>V0</span>
+          <h3>Fixed quote</h3>
+          <p>Baseline spread around the last trade.</p>
+          <b>Sharpe —</b>
+        </article>
+        <article>
+          <span>V1</span>
+          <h3>Inventory skew</h3>
+          <p>Shift the reservation price against inventory.</p>
+          <b>Sharpe 0.18</b>
+        </article>
+        <article>
+          <span>V2</span>
+          <h3>Kalman fair value</h3>
+          <p>Infer movement from order-flow imbalance.</p>
+          <b>Sharpe 1.10</b>
+        </article>
+        <article class="final-version selected">
+          <span>V5</span>
+          <h3>Jointly tuned</h3>
+          <p>Fair value, skew, size and toxicity widening.</p>
+          <b>Sharpe 4.61</b>
+        </article>
+      </div>
+    </section>
+
+    <section class="architecture" id="architecture">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SYSTEM ARCHITECTURE</p>
+          <h2>Every quote passes the gate.</h2>
+        </div>
+        <p class="section-note">One step, shared invariants, no market-state leakage.</p>
+      </div>
+      <div class="pipeline">
+        <article>
+          <span>01</span>
+          <div class="pipeline-icon market-icon"></div>
+          <h3>Observe</h3>
+          <p>Position, own fills and public trades only.</p>
+        </article>
+        <i></i>
+        <article>
+          <span>02</span>
+          <div class="pipeline-icon quote-icon"></div>
+          <h3>Quote</h3>
+          <p>Kalman estimate plus inventory reservation skew.</p>
+        </article>
+        <i></i>
+        <article>
+          <span>03</span>
+          <div class="pipeline-icon gate-icon"></div>
+          <h3>Gate</h3>
+          <p>Limits, sanity, self-cross and competing cross-check.</p>
+        </article>
+        <i></i>
+        <article>
+          <span>04</span>
+          <div class="pipeline-icon monitor-icon"></div>
+          <h3>Monitor</h3>
+          <p>PNL, fills, inventory and book invariants each step.</p>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="brand footer-brand">
+      <span class="brand-mark"><i></i><i></i></span>
+    </div>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -7,3 +7,7 @@ results
 .coverage
 .mypy_cache
 .ruff_cache
+# Never commit or bake local credentials into images.
+.env
+.env.*
+!.env.example

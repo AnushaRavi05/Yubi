@@ -14,6 +14,7 @@ RUN pip install --no-deps -r requirements.txt
 
 COPY config/ config/
 COPY src/ src/
+COPY web/ web/
 COPY tests/ tests/
 
 # make run: the [agent] type in config/default.toml (v5, the final agent) on held-out seeds in
